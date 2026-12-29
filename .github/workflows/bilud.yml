@@ -1,0 +1,26 @@
+name: Build Bos Bola PSP
+on:
+  workflow_dispatch:
+  push:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: pspdev/pspdev:latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Kompilasi
+        run: make
+      - name: Folder PSP_GAME dan ISO
+        run: |
+          (apt-get update && apt-get install -y genisoimage) >/dev/null 2>&1 || apk add --no-cache cdrkit >/dev/null 2>&1 || true
+          sh make_iso.sh || true
+      - name: Kumpulkan hasil
+        run: |
+          mkdir -p hasil/BosBola
+          cp EBOOT.PBP pemain.csv hasil/BosBola/
+          cp -r BosBola_folder hasil/ 2>/dev/null || true
+          cp BosBola.iso hasil/ 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BosBola-PSP
+          path: hasil
